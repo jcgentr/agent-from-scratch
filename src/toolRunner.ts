@@ -1,7 +1,10 @@
 import type OpenAI from 'openai'
-import { generateImage } from './tools/generateImage'
-import { reddit } from './tools/reddit'
-import { dadJoke } from './tools/dadJoke'
+import {
+  generateImage,
+  generateImageToolDefinition,
+} from './tools/generateImage'
+import { dadJoke, dadJokeToolDefinition } from './tools/dadJoke'
+import { reddit, redditToolDefinition } from './tools/reddit'
 
 export const runTool = async (
   toolCall: OpenAI.Chat.Completions.ChatCompletionMessageToolCall,
@@ -9,17 +12,18 @@ export const runTool = async (
 ) => {
   const input = {
     userMessage,
-    toolArgs: JSON.parse(toolCall.function.arguments),
+    toolArgs: JSON.parse(toolCall.function.arguments || '{}'),
   }
+
   switch (toolCall.function.name) {
-    case 'generate_image':
+    case generateImageToolDefinition.name:
       const image = await generateImage(input)
       return image
 
-    case 'dad_joke':
+    case dadJokeToolDefinition.name:
       return dadJoke(input)
 
-    case 'reddit':
+    case redditToolDefinition.name:
       return reddit(input)
 
     default:

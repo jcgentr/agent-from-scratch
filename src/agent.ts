@@ -1,27 +1,18 @@
-import type { AIMessage } from '../types'
 import { runLLM } from './llm'
-import { z } from 'zod'
-import { runTool } from './toolRunner'
 import { addMessages, getMessages, saveToolResponse } from './memory'
+import { runTool } from './toolRunner'
 import { logMessage, showLoader } from './ui'
 
 export const runAgent = async ({
-  turns = 10,
   userMessage,
-  tools = [],
+  tools,
 }: {
-  turns?: number
   userMessage: string
-  tools?: { name: string; parameters: z.AnyZodObject }[]
+  tools: any[]
 }) => {
-  await addMessages([
-    {
-      role: 'user',
-      content: userMessage,
-    },
-  ])
+  await addMessages([{ role: 'user', content: userMessage }])
 
-  const loader = showLoader('Thinking...')
+  const loader = showLoader('🤔')
 
   while (true) {
     const history = await getMessages()
@@ -29,7 +20,7 @@ export const runAgent = async ({
       messages: history,
       tools,
     })
-
+    // save response in db
     await addMessages([response])
 
     logMessage(response)
@@ -44,6 +35,7 @@ export const runAgent = async ({
       loader.update(`executing: ${toolCall.function.name}`)
 
       const toolResponse = await runTool(toolCall, userMessage)
+      // save tool response in db
       await saveToolResponse(toolCall.id, toolResponse)
 
       loader.update(`executed: ${toolCall.function.name}`)

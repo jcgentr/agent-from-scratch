@@ -1,0 +1,9 @@
+- be able to switch from openai to claude or gemini
+- or be able to show the result from all at once
+- more tools:
+  - web search
+  - Anki (add flashcard)
+  - browse hacker news
+  - give the weather
+  - get the price of bitcoin
+  - CRUD files including todo list

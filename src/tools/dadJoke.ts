@@ -1,10 +1,12 @@
 import { z } from 'zod'
 import type { ToolFn } from '../../types'
-import fetch from 'node-fetch'
 
 export const dadJokeToolDefinition = {
   name: 'dad_joke',
-  parameters: z.object({}),
+  parameters: z.object({
+    reasoning: z.string().describe('The reasoning for the tool call'),
+  }),
+  description: 'get a dad joke',
 }
 
 type Args = z.infer<typeof dadJokeToolDefinition.parameters>
@@ -15,5 +17,6 @@ export const dadJoke: ToolFn<Args, string> = async ({ toolArgs }) => {
       Accept: 'application/json',
     },
   })
-  return (await res.json()).joke
+  const data = (await res.json()) as { joke: string }
+  return data.joke
 }
